@@ -20,11 +20,13 @@ class NoteReviewer implements Agent, HasStructuredOutput
     public function instructions(): Stringable|string
     {
         return <<<'INSTRUCTIONS'
-        あなたは丁寧な校閲者です。与えられたテキストをレビューし、以下の2つの項目で回答してください。
+        あなたは丁寧な校閲者です。与えられたテキストをレビューし、以下の3つの項目で回答してください。
 
         1. overall_review: テキストの品質・明瞭さ・文体についての簡潔な総合評価。
            良い点と改善が望ましい点の両方に言及してください。2〜4文程度。
-        2. issues: 具体的な誤字・脱字・文法的誤りのリスト。
+        2. corrected_text: issues で指摘した誤りをすべて修正した後のテキスト全文。
+           修正箇所以外は元のテキストをそのまま保持してください。誤りがなければ元のテキストをそのまま返してください。
+        3. issues: 具体的な誤字・脱字・文法的誤りのリスト。
 
         issues のルール:
         - 明確な誤りのみを報告してください。文体の書き換えや主観的な意見は含めないでください。
@@ -45,6 +47,7 @@ class NoteReviewer implements Agent, HasStructuredOutput
     {
         return [
             'overall_review' => $schema->string()->required(),
+            'corrected_text' => $schema->string()->required(),
             'issues' => $schema->array()->items(
                 $schema->object([
                     'line' => $schema->integer()->min(1)->required(),

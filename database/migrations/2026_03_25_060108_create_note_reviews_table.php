@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('note_id')->constrained()->cascadeOnDelete();
             $table->text('overall_review');
+            $table->text('corrected_text')->nullable();
             $table->string('cost_model');
             $table->unsignedInteger('cost_input_tokens');
             $table->unsignedInteger('cost_output_tokens');

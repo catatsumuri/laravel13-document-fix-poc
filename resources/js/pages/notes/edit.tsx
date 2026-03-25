@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { diffWordsWithSpace } from 'diff';
 import { AlertCircle, Loader2, PanelRight, Sparkles } from 'lucide-react';
 import { useRef, useState } from 'react';
 import Heading from '@/components/heading';
@@ -49,6 +50,7 @@ type ReviewCost = {
 
 type SavedReview = {
     overall_review: string;
+    corrected_text: string | null;
     issues: ReviewIssue[];
     cost: ReviewCost;
 };
@@ -75,6 +77,7 @@ export default function NoteEdit({ note, review }: { note: Note; review: SavedRe
 
     const [isReviewing, setIsReviewing] = useState(false);
     const [reviewOverall, setReviewOverall] = useState<string | null>(review?.overall_review ?? null);
+    const [reviewCorrectedText, setReviewCorrectedText] = useState<string | null>(review?.corrected_text ?? null);
     const [reviewIssues, setReviewIssues] = useState<ReviewIssue[] | null>(review?.issues ?? null);
     const [reviewCost, setReviewCost] = useState<ReviewCost | null>(review?.cost ?? null);
     const [reviewError, setReviewError] = useState<string | null>(null);
@@ -146,6 +149,7 @@ export default function NoteEdit({ note, review }: { note: Note; review: SavedRe
         setIsReviewing(true);
         setReviewError(null);
         setReviewOverall(null);
+        setReviewCorrectedText(null);
         setReviewIssues(null);
         setReviewCost(null);
         setActiveIssueLine(null);
@@ -164,8 +168,14 @@ export default function NoteEdit({ note, review }: { note: Note; review: SavedRe
                 throw new Error(String(response.status));
             }
 
-            const data = (await response.json()) as { overall_review: string; issues: ReviewIssue[]; cost: ReviewCost };
+            const data = (await response.json()) as {
+                overall_review: string;
+                corrected_text: string;
+                issues: ReviewIssue[];
+                cost: ReviewCost;
+            };
             setReviewOverall(data.overall_review);
+            setReviewCorrectedText(data.corrected_text);
             setReviewIssues(data.issues);
             setReviewCost(data.cost);
         } catch {
@@ -343,6 +353,8 @@ export default function NoteEdit({ note, review }: { note: Note; review: SavedRe
                             <CardContent>
                                 <ReviewPanel
                                     overall={reviewOverall}
+                                    correctedText={reviewCorrectedText}
+                                    originalContent={content}
                                     issues={reviewIssues}
                                     cost={reviewCost}
                                     activeIssueLine={activeIssueLine}
@@ -361,8 +373,12 @@ export default function NoteEdit({ note, review }: { note: Note; review: SavedRe
     );
 }
 
+type ReviewTab = 'issues' | 'diff';
+
 function ReviewPanel({
     overall,
+    correctedText,
+    originalContent,
     issues,
     cost,
     activeIssueLine,
@@ -373,6 +389,8 @@ function ReviewPanel({
     __,
 }: {
     overall: string | null;
+    correctedText: string | null;
+    originalContent: string;
     issues: ReviewIssue[] | null;
     cost: ReviewCost | null;
     activeIssueLine: number | null;
@@ -382,6 +400,8 @@ function ReviewPanel({
     onToggleResolved: (issue: ReviewIssue) => void;
     __: (key: string, replaces?: Record<string, string | number>) => string;
 }) {
+    const [activeTab, setActiveTab] = useState<ReviewTab>('issues');
+
     if (isReviewing) {
         return (
             <div className="flex min-h-[24rem] items-center justify-center">
@@ -409,21 +429,89 @@ function ReviewPanel({
         );
     }
 
+    return (
+        <div className="space-y-3">
+            {overall ? <OverallReview text={overall} __={__} /> : null}
+
+            {/* Tabs */}
+            <div className="flex gap-1 border-b border-border">
+                <TabButton active={activeTab === 'issues'} onClick={() => setActiveTab('issues')}>
+                    {__('Issues')}
+                </TabButton>
+                <TabButton active={activeTab === 'diff'} onClick={() => setActiveTab('diff')}>
+                    {__('Diff')}
+                </TabButton>
+            </div>
+
+            {activeTab === 'issues' ? (
+                <IssuesTab
+                    issues={issues}
+                    activeIssueLine={activeIssueLine}
+                    onJumpToLine={onJumpToLine}
+                    onToggleResolved={onToggleResolved}
+                    __={__}
+                />
+            ) : (
+                <DiffTab
+                    original={originalContent}
+                    corrected={correctedText}
+                    __={__}
+                />
+            )}
+
+            {cost ? <CostFooter cost={cost} __={__} /> : null}
+        </div>
+    );
+}
+
+function TabButton({
+    active,
+    onClick,
+    children,
+}: {
+    active: boolean;
+    onClick: () => void;
+    children: React.ReactNode;
+}) {
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            className={cn(
+                '-mb-px border-b-2 px-3 pb-2 text-sm font-medium transition-colors',
+                active
+                    ? 'border-foreground text-foreground'
+                    : 'border-transparent text-muted-foreground hover:text-foreground',
+            )}
+        >
+            {children}
+        </button>
+    );
+}
+
+function IssuesTab({
+    issues,
+    activeIssueLine,
+    onJumpToLine,
+    onToggleResolved,
+    __,
+}: {
+    issues: ReviewIssue[];
+    activeIssueLine: number | null;
+    onJumpToLine: (line: number) => void;
+    onToggleResolved: (issue: ReviewIssue) => void;
+    __: (key: string, replaces?: Record<string, string | number>) => string;
+}) {
     if (issues.length === 0) {
         return (
-            <div className="space-y-3">
-                {overall ? <OverallReview text={overall} __={__} /> : null}
-                <div className="flex min-h-[16rem] items-center justify-center rounded-xl border border-dashed border-sidebar-border/70 bg-muted/30 p-6 text-center">
-                    <p className="text-sm text-muted-foreground">{__('No issues found.')}</p>
-                </div>
-                {cost ? <CostFooter cost={cost} __={__} /> : null}
+            <div className="flex min-h-[16rem] items-center justify-center rounded-xl border border-dashed border-sidebar-border/70 bg-muted/30 p-6 text-center">
+                <p className="text-sm text-muted-foreground">{__('No issues found.')}</p>
             </div>
         );
     }
 
     return (
-        <div className="space-y-3">
-            {overall ? <OverallReview text={overall} __={__} /> : null}
+        <div className="space-y-2">
             {issues.map((issue, index) => (
                 <div
                     key={index}
@@ -466,12 +554,8 @@ function ReviewPanel({
                             ) : null}
                         </div>
                         <div className={cn('mb-1 flex items-baseline gap-2', issue.is_resolved && 'line-through')}>
-                            <span className="text-muted-foreground">
-                                {issue.original}
-                            </span>
-                            <span className="font-medium text-foreground">
-                                → {issue.suggestion}
-                            </span>
+                            <span className="text-muted-foreground">{issue.original}</span>
+                            <span className="font-medium text-foreground">→ {issue.suggestion}</span>
                         </div>
                         <p className="leading-5 text-muted-foreground">{issue.explanation}</p>
                     </button>
@@ -486,7 +570,65 @@ function ReviewPanel({
                     </div>
                 </div>
             ))}
-            {cost ? <CostFooter cost={cost} __={__} /> : null}
+        </div>
+    );
+}
+
+function DiffTab({
+    original,
+    corrected,
+    __,
+}: {
+    original: string;
+    corrected: string | null;
+    __: (key: string) => string;
+}) {
+    if (!corrected) {
+        return (
+            <div className="flex min-h-[16rem] items-center justify-center rounded-xl border border-dashed border-sidebar-border/70 bg-muted/30 p-6 text-center">
+                <p className="text-sm text-muted-foreground">{__('No diff available.')}</p>
+            </div>
+        );
+    }
+
+    const changes = diffWordsWithSpace(original, corrected);
+    const hasChanges = changes.some((c) => c.added || c.removed);
+
+    if (!hasChanges) {
+        return (
+            <div className="flex min-h-[16rem] items-center justify-center rounded-xl border border-dashed border-sidebar-border/70 bg-muted/30 p-6 text-center">
+                <p className="text-sm text-muted-foreground">{__('No changes detected.')}</p>
+            </div>
+        );
+    }
+
+    return (
+        <div className="rounded-lg border border-sidebar-border/70 bg-card p-4">
+            <pre className="whitespace-pre-wrap font-mono text-xs leading-6 text-foreground">
+                {changes.map((change, i) => {
+                    if (change.removed) {
+                        return (
+                            <span
+                                key={i}
+                                className="rounded bg-red-100 text-red-700 line-through dark:bg-red-950/60 dark:text-red-400"
+                            >
+                                {change.value}
+                            </span>
+                        );
+                    }
+                    if (change.added) {
+                        return (
+                            <span
+                                key={i}
+                                className="rounded bg-green-100 text-green-700 dark:bg-green-950/60 dark:text-green-400"
+                            >
+                                {change.value}
+                            </span>
+                        );
+                    }
+                    return <span key={i}>{change.value}</span>;
+                })}
+            </pre>
         </div>
     );
 }

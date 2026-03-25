@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['note_id', 'overall_review', 'cost_model', 'cost_input_tokens', 'cost_output_tokens', 'cost_usd', 'cost_jpy'])]
+#[Fillable(['note_id', 'overall_review', 'corrected_text', 'cost_model', 'cost_input_tokens', 'cost_output_tokens', 'cost_usd', 'cost_jpy'])]
 class NoteReview extends Model
 {
     /** @use HasFactory<NoteReviewFactory> */

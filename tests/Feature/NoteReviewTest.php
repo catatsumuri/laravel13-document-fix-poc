@@ -18,6 +18,7 @@ class NoteReviewTest extends TestCase
         NoteReviewer::fake([
             [
                 'overall_review' => 'The text is mostly clear but contains a typo.',
+                'corrected_text' => 'This is the content.',
                 'issues' => [
                     [
                         'line' => 1,
@@ -44,6 +45,7 @@ class NoteReviewTest extends TestCase
         $response->assertOk()
             ->assertJsonStructure([
                 'overall_review',
+                'corrected_text',
                 'issues' => [['line', 'type', 'original', 'suggestion', 'explanation']],
                 'cost' => ['input_tokens', 'output_tokens', 'usd', 'jpy', 'model'],
             ])
@@ -56,7 +58,7 @@ class NoteReviewTest extends TestCase
 
     public function test_review_returns_empty_issues_when_no_errors_found(): void
     {
-        NoteReviewer::fake([['overall_review' => 'The text looks correct.', 'issues' => []]]);
+        NoteReviewer::fake([['overall_review' => 'The text looks correct.', 'corrected_text' => 'This is correct.', 'issues' => []]]);
 
         $user = User::factory()->create();
         $note = Note::query()->create([
@@ -129,6 +131,7 @@ class NoteReviewTest extends TestCase
         NoteReviewer::fake([
             [
                 'overall_review' => 'Looks good overall.',
+                'corrected_text' => 'This is the content.',
                 'issues' => [
                     [
                         'line' => 1,
@@ -155,6 +158,7 @@ class NoteReviewTest extends TestCase
         $this->assertDatabaseHas('note_reviews', [
             'note_id' => $note->id,
             'overall_review' => 'Looks good overall.',
+            'corrected_text' => 'This is the content.',
         ]);
 
         $review = NoteReview::where('note_id', $note->id)->first();
@@ -170,7 +174,7 @@ class NoteReviewTest extends TestCase
     public function test_review_replaces_existing_review(): void
     {
         NoteReviewer::fake([
-            ['overall_review' => 'New review.', 'issues' => []],
+            ['overall_review' => 'New review.', 'corrected_text' => 'Content.', 'issues' => []],
         ]);
 
         $user = User::factory()->create();

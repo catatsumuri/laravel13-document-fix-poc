@@ -83,6 +83,7 @@ class NoteController extends Controller
             ],
             'review' => $savedReview ? [
                 'overall_review' => $savedReview->overall_review,
+                'corrected_text' => $savedReview->corrected_text,
                 'issues' => $savedReview->issues->map(fn (NoteReviewIssue $issue) => [
                     'id' => $issue->id,
                     'line' => $issue->line,
@@ -149,6 +150,7 @@ class NoteController extends Controller
 
         $noteReview = $note->review()->create([
             'overall_review' => $response['overall_review'],
+            'corrected_text' => $response['corrected_text'],
             'cost_model' => $cost['model'],
             'cost_input_tokens' => $cost['input_tokens'],
             'cost_output_tokens' => $cost['output_tokens'],
@@ -168,6 +170,7 @@ class NoteController extends Controller
 
         return response()->json([
             'overall_review' => $response['overall_review'],
+            'corrected_text' => $response['corrected_text'],
             'issues' => $createdIssues->map(fn (NoteReviewIssue $issue) => [
                 'id' => $issue->id,
                 'line' => $issue->line,
