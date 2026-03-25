@@ -1,7 +1,10 @@
 {
+    "AI review": "AI review",
+    "AI review panel": "AI review panel",
     "Create a new markdown note": "Create a new markdown note",
     "Create your first note from the button above.": "Create your first note from the button above.",
     "Edit note": "Edit note",
+    "Hide AI review": "Hide AI review",
     "Markdown note": "Markdown note",
     "Markdown records": "Markdown records",
     "Meeting notes": "Meeting notes",
@@ -9,11 +12,14 @@
     "No content yet": "No content yet",
     "No markdown records yet": "No markdown records yet",
     "Note editor": "Note editor",
+    "Open AI review": "Open AI review",
     "Open the editor and write markdown content.": "Open the editor and write markdown content.",
     "Preview": "Preview",
     "Rendered markdown preview for this note.": "Rendered markdown preview for this note.",
     "Save changes": "Save changes",
     "Save note": "Save note",
+    "The layout is now ready. The review result UI can be added here next.": "The layout is now ready. The review result UI can be added here next.",
+    "This panel is reserved for the side-by-side AI review experience.": "This panel is reserved for the side-by-side AI review experience.",
     "Titles are listed here. Create a new record on a separate page and write the content there.": "Titles are listed here. Create a new record on a separate page and write the content there.",
     "Update the markdown content for this note.": "Update the markdown content for this note."
 }
