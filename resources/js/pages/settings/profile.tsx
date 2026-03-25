@@ -11,6 +11,7 @@ import { useLang } from '@/hooks/useLang';
 import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { edit } from '@/routes/profile';
+import type { Auth } from '@/types/auth';
 import { send } from '@/routes/verification';
 import type { BreadcrumbItem } from '@/types';
 
@@ -21,7 +22,7 @@ export default function Profile({
     mustVerifyEmail: boolean;
     status?: string;
 }) {
-    const { auth } = usePage<SharedData>().props;
+    const { auth } = usePage<{ auth: Auth }>().props;
     const { __ } = useLang();
     const breadcrumbs: BreadcrumbItem[] = [
         {

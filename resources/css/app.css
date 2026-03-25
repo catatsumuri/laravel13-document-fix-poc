@@ -141,3 +141,59 @@
         @apply bg-background text-foreground;
     }
 }
+
+@layer components {
+    .markdown-rendered {
+        @apply text-sm leading-7 text-foreground;
+    }
+
+    .markdown-rendered > * + * {
+        @apply mt-4;
+    }
+
+    .markdown-rendered h1 {
+        @apply mt-8 text-3xl font-semibold tracking-tight;
+    }
+
+    .markdown-rendered h2 {
+        @apply mt-8 border-b border-border pb-2 text-2xl font-semibold tracking-tight;
+    }
+
+    .markdown-rendered h3 {
+        @apply mt-6 text-xl font-semibold;
+    }
+
+    .markdown-rendered p,
+    .markdown-rendered li {
+        @apply text-base leading-7 text-foreground/90;
+    }
+
+    .markdown-rendered ul,
+    .markdown-rendered ol {
+        @apply ml-6 space-y-2;
+    }
+
+    .markdown-rendered ul {
+        @apply list-disc;
+    }
+
+    .markdown-rendered ol {
+        @apply list-decimal;
+    }
+
+    .markdown-rendered code {
+        @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em];
+    }
+
+    .markdown-rendered pre {
+        @apply overflow-x-auto rounded-xl border border-border bg-muted/60 p-4;
+    }
+
+    .markdown-rendered pre code {
+        @apply bg-transparent p-0;
+    }
+
+    .markdown-rendered blockquote {
+        @apply border-l-4 border-border pl-4 text-muted-foreground;
+    }
+}
