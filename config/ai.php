@@ -13,6 +13,8 @@ return [
     |
     */
 
+    'usd_to_jpy' => env('AI_USD_TO_JPY', 160),
+
     'default' => 'openai',
     'default_for_images' => 'gemini',
     'default_for_audio' => 'openai',
